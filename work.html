@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>🌾 نظام إدارة المزرعة</title>
+<style>
+body { font-family: Arial; direction: rtl; margin:0; padding:0; background:#f4f6f9; }
+header { background:green; color:white; text-align:center; padding:15px; font-size:22px; }
+nav { background:#2c3e50; padding:10px; display:flex; flex-wrap:wrap; }
+nav button { background:#34495e; color:white; border:none; margin:5px; padding:10px 15px; cursor:pointer; border-radius:6px; }
+nav button:hover { background:#1abc9c; }
+section { display:none; padding:20px; }
+section.active { display:block; background:white; margin:15px; padding:20px; border-radius:10px; box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+input, select, textarea { width:100%; padding:8px; margin:8px 0; border:1px solid #ccc; border-radius:5px;}
+button.submit { background:green; color:white; padding:10px 15px; border:none; border-radius:5px; cursor:pointer;}
+button.submit:hover { background:darkgreen;}
+table { width:100%; border-collapse:collapse; margin-top:15px;}
+th, td { border:1px solid #ccc; padding:8px; text-align:center;}
+th { background:#eee;}
+</style>
+</head>
+<body>
+<header>🌾 نظام إدارة المزرعة</header>
+<nav>
+<button onclick="showSection('workers')">👨‍🌾 العمال</button>
+<button onclick="showSection('payments')">💰 المدفوعات</button>
+<button onclick="showSection('production')">🌾 الإنتاج</button>
+<button onclick="showSection('meds')">💊 الأدوية والأسمدة</button>
+<button onclick="showSection('stock')">📦 المخزون</button>
+<button onclick="showSection('fuel')">⛽ المحروقات</button>
+<button onclick="showSection('reports')">📊 التقارير</button>
+</nav>
+
+<section id="workers" class="active">
+<h2>👨‍🌾 العمال</h2>
+<label>الاسم:</label><input type="text" id="workerName">
+<label>الوردية:</label><select id="shift"><option>قبل الظهر</option><option>بعد الظهر</option></select>
+<button class="submit" onclick="addWorker()">➕ إضافة</button>
+<table id="workersTable"><tr><th>ID</th><th>الاسم</th><th>الوردية</th><th>التاريخ</th></tr></table>
+</section>
+
+<section id="payments">
+<h2>💰 المدفوعات</h2>
+<label>المبلغ:</label><input type="number" id="paymentAmount">
+<label>الوصف:</label><textarea id="paymentDesc"></textarea>
+<button class="submit" onclick="addPayment()">➕ إضافة</button>
+<table id="paymentsTable"><tr><th>ID</th><th>المبلغ</th><th>الوصف</th><th>التاريخ</th></tr></table>
+</section>
+
+<section id="production">
+<h2>🌾 الإنتاج</h2>
+<label>العدد:</label><input type="number" id="prodCount">
+<label>الكمية:</label><input type="number" id="prodQty">
+<label>السعر:</label><input type="number" id="prodPrice">
+<label>ملاحظة:</label><textarea id="prodNote"></textarea>
+<button class="submit" onclick="addProduction()">➕ إضافة</button>
+<table id="prodTable"><tr><th>ID</th><th>العدد</th><th>الكمية</th><th>السعر</th><th>ملاحظة</th><th>التاريخ</th></tr></table>
+</section>
+
+<section id="meds">
+<h2>💊 الأدوية والأسمدة</h2>
+<div id="medsContainer">
+<div>
+<label>نوع الدواء:</label><input type="text" class="medName">
+<label>الكمية:</label><input type="number" class="medQty">
+<label>التاريخ:</label><input type="date" class="medDate">
+<label>الصنف:</label><input type="text" class="medCategory">
+<label>الموقع:</label><input type="text" class="medLocation">
+</div>
+</div>
+<button class="submit" onclick="addMedicineField()">➕ إضافة دواء آخر</button>
+<button class="submit" onclick="submitMeds()">حفظ الأدوية</button>
+<table id="medsTable"><tr><th>ID</th><th>نوع الدواء</th><th>الكمية</th><th>التاريخ</th><th>الصنف</th><th>الموقع</th></tr></table>
+</section>
+
+<section id="stock">
+<h2>📦 المخزون</h2>
+<table id="stockTable"><tr><th>الدواء</th><th>الكمية المتبقية</th></tr></table>
+</section>
+
+<section id="fuel">
+<h2>⛽ المحروقات</h2>
+<label>الكمية (لتر):</label><input type="number" id="fuelQty">
+<label>السعر:</label><input type="number" id="fuelPrice">
+<button class="submit" onclick="addFuel()">➕ إضافة</button>
+<table id="fuelTable"><tr><th>ID</th><th>الكمية (لتر)</th><th>السعر</th><th>التاريخ</th></tr></table>
+</section>
+
+<section id="reports">
+<h2>📊 التقارير</h2>
+<p>هنا سيتم عرض ملخص لجميع الأقسام.</p>
+</section>
+
+<script>
+const scriptURL = "https://script.google.com/macros/s/AKfycbwZ37l5S1BFBPNZ_NbAEVrpuwq8Ks4QabwCU_w5CUuvPhID1yYK-OGfQafycjKiwcrb/exec";
+
+function showSection(id){document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");}
+
+// دوال POST لكل قسم
+function postData(sheet, params, callback){
+  params.sheet = sheet;
+  fetch(scriptURL,{method:"POST",body:new URLSearchParams(params)})
+  .then(r=>r.json()).then(callback).catch(err=>console.error(err));
+}
+
+// تحميل بيانات
+function loadData(sheet, tableId){
+  fetch(scriptURL+"?sheet="+encodeURIComponent(sheet))
+  .then(r=>r.json()).then(data=>{
+    let table=document.getElementById(tableId);
+    table.innerHTML=table.rows[0].innerHTML; // header
+    data.forEach(row=>{
+      let tr=document.createElement("tr");
+      row.forEach(cell=>{let td=document.createElement("td");td.innerText=cell;tr.appendChild(td);});
+      table.appendChild(tr);
+    });
+  });
+}
+
+// وظائف لكل قسم
+function addWorker(){postData("Workers",{ "الاسم":document.getElementById("workerName").value, "الوردية":document.getElementById("shift").value, "التاريخ":new Date().toLocaleString() }, ()=>{alert("تمت الإضافة");document.getElementById("workerName").value="";loadData("Workers","workersTable");});}
+function loadWorkers(){loadData("Workers","workersTable");}
+
+function addPayment(){postData("Payments",{ "المبلغ":document.getElementById("paymentAmount").value, "الوصف":document.getElementById("paymentDesc").value, "التاريخ":new Date().toLocaleString() }, ()=>{alert("تمت الإضافة");document.getElementById("paymentAmount").value="";document.getElementById("paymentDesc").value="";loadData("Payments","paymentsTable");});}
+function loadPayments(){loadData("Payments","paymentsTable");}
+
+function addProduction(){postData("Production",{ "العدد":document.getElementById("prodCount").value, "الكمية":document.getElementById("prodQty").value, "السعر":document.getElementById("prodPrice").value, "الملاحظة":document.getElementById("prodNote").value, "التاريخ":new Date().toLocaleString() }, ()=>{alert("تمت الإضافة");document.getElementById("prodCount").value="";document.getElementById("prodQty").value="";document.getElementById("prodPrice").value="";document.getElementById("prodNote").value="";loadData("Production","prodTable");});}
+function loadProduction(){loadData("Production","prodTable");}
+
+function addMedicineField(){let container=document.getElementById("medsContainer");let div=document.createElement("div");div.innerHTML=`<hr><label>نوع الدواء:</label><input type="text" class="medName"><label>الكمية:</label><input type="number" class="medQty"><label>التاريخ:</label><input type="date" class="medDate"><label>الصنف:</label><input type="text" class="medCategory"><label>الموقع:</label><input type="text" class="medLocation">`;container.appendChild(div);}
+function submitMeds(){let names=document.querySelectorAll(".medName");let qtys=document.querySelectorAll(".medQty");let dates=document.querySelectorAll(".medDate");let cats=document.querySelectorAll(".medCategory");let locs=document.querySelectorAll(".medLocation");for(let i=0;i<names.length;i++){postData("Medicines",{ "نوع الدواء":names[i].value,"الكمية":qtys[i].value,"التاريخ":dates[i].value,"الصنف":cats[i].value,"الموقع":locs[i].value }, ()=>{});}alert("تم حفظ الأدوية");loadData("Medicines","medsTable");}
+
+function addFuel(){postData("Fuel",{ "الكمية (لتر)":document.getElementById("fuelQty").value,"السعر":document.getElementById("fuelPrice").value,"التاريخ":new Date().toLocaleString() }, ()=>{alert("تمت الإضافة");document.getElementById("fuelQty").value="";document.getElementById("fuelPrice").value="";loadData("Fuel","fuelTable");});}
+function loadFuel(){loadData("Fuel","fuelTable");}
+
+window.onload=function(){ loadWorkers(); loadPayments(); loadProduction(); loadData("Medicines","medsTable"); loadFuel(); }
+</script>
+
+</body>
+</html>
